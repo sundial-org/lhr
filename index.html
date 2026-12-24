@@ -1,435 +1,670 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Long Horizon Research</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=JetBrains+Mono:wght@200;300;400&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long Horizon Research · Researching how people and AI agents do science together</title>
+<meta name="description" content="Researching how people and AI agents do science together.">
+<link rel="canonical" href="https://longhorizonresearch.com/">
+<meta property="og:title" content="Long Horizon Research">
+<meta property="og:description" content="Researching how people and AI agents do science together.">
+<meta property="og:url" content="https://longhorizonresearch.com/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Marcellus&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-
   :root {
-    --bg: #0c0b09;
-    --text: #d4cfc4;
-    --text-dim: #6b665a;
-    --text-bright: #eae5d8;
-    --accent: #c9a84c;
-    --line: #2a2720;
+    --paper: #FFFFFF;
+    --ink: #212829;
+    --wash: #5D6B6E;
+    --hair: rgba(33, 40, 41, 0.27);
+    --hair-soft: rgba(33, 40, 41, 0.13);
+    --body-text: #37403F;
+    --ember: #38707E;
   }
-
-  html {
-    font-size: 16px;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 14px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
+  a { color: inherit; }
+  ::selection { background: var(--ink); color: var(--paper); }
 
-  /* Page structure */
-  .page {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    position: relative;
-    padding: 2rem;
-  }
-
-  /* Generative terrain canvas */
-  canvas {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    opacity: 0;
-    animation: canvasFade 3s ease 0.5s forwards;
-  }
-
-  @keyframes canvasFade {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  /* Content overlay */
-  .content {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-  }
-
-  .title {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: clamp(2.4rem, 5vw, 4.2rem);
-    font-weight: 300;
-    letter-spacing: 0.06em;
-    color: var(--text-bright);
-    margin-bottom: 1.6rem;
-    opacity: 0;
-    animation: textReveal 1.8s ease 1.5s forwards;
-  }
-
-  .subtitle {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: clamp(1.3rem, 2.2vw, 1.7rem);
-    font-weight: 300;
-    font-style: italic;
-    color: var(--text-dim);
-    line-height: 1.7;
-    max-width: 520px;
-    margin-bottom: 3rem;
-    opacity: 0;
-    animation: textReveal 1.8s ease 2.2s forwards;
-  }
-
-  .links {
-    display: flex;
-    gap: 2.5rem;
-    align-items: center;
-    opacity: 0;
-    animation: textReveal 1.8s ease 2.8s forwards;
-  }
-
-  .links a {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    font-weight: 300;
-    letter-spacing: 0.1em;
+  .mono-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--text-dim);
-    text-decoration: none;
-    position: relative;
-    transition: color 0.5s ease;
+    color: var(--wash);
   }
 
-  .links a::after {
-    content: '';
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    width: 0;
-    height: 1px;
-    background: var(--accent);
-    transition: width 0.4s ease;
-  }
-
-  .links a:hover {
-    color: var(--text-bright);
-  }
-
-  .links a:hover::after {
-    width: 100%;
-  }
-
-  .dot {
-    width: 2px;
-    height: 2px;
-    border-radius: 50%;
-    background: var(--text-dim);
-  }
-
-
-  @keyframes textReveal {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* Grain overlay */
-  .grain {
+  /* ---------- NAV (hero-B solid bar) ---------- */
+  nav {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 100;
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 200px 200px;
-  }
-
-  /* Team overlay */
-  .team-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(12, 11, 9, 0.92);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    z-index: 50;
+    top: 0; left: 0; right: 0;
+    z-index: 6;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.6s ease;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 26px 44px 20px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--hair-soft);
   }
-
-  .team-overlay.visible {
-    opacity: 1;
-    pointer-events: all;
-  }
-
-  .team-content {
-    text-align: center;
-    max-width: 480px;
-    padding: 2rem;
-  }
-
-  .team-content h2 {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: 2rem;
-    font-weight: 300;
-    letter-spacing: 0.04em;
-    color: var(--text-bright);
-    margin-bottom: 1.8rem;
-  }
-
-  .team-content p {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: 1.4rem;
-    font-weight: 300;
-    font-style: italic;
-    line-height: 1.8;
-    color: var(--text-dim);
-    margin-bottom: 2.5rem;
-  }
-
-  .team-content a.email {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    font-weight: 300;
-    letter-spacing: 0.1em;
-    color: var(--accent);
+  .wordmark {
+    font-family: Cinzel, serif;
+    font-weight: 600;
+    font-size: 17px;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--ink);
     text-decoration: none;
+  }
+  /* MARK variants — same register, more readable faces */
+  body[data-mark="m1"] .wordmark { font-family: Marcellus, serif; font-weight: 400; font-size: 18px; letter-spacing: 0.3em; -webkit-text-stroke: 0.3px currentColor; }
+  body[data-mark="m2"] .wordmark { font-family: Marcellus, serif; font-weight: 400; font-size: 18px; letter-spacing: 0.3em; -webkit-text-stroke: 0.5px currentColor; }
+  body[data-mark="spectral"] .wordmark { font-family: Spectral, serif; font-weight: 500; font-size: 17.5px; letter-spacing: 0.28em; }
+  .navlinks { display: flex; gap: 34px; }
+  .navlinks a {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--wash);
+    text-decoration: none;
+    padding-bottom: 3px;
     border-bottom: 1px solid transparent;
-    transition: border-color 0.3s ease;
+    transition: color .25s, border-color .25s;
+  }
+  .navlinks a:hover { color: var(--ink); border-color: var(--hair); }
+  /* LINKS variants — nav + footer register. The default wide-tracked mono
+     caps is the treatment to move away from; these are quieter systems. */
+  body[data-links="caps"] .navlinks a, body[data-links="caps"] .foot-inner {
+    font-family: "IBM Plex Sans", sans-serif; font-weight: 500;
+    font-size: 11.5px; letter-spacing: 0.07em;
+  }
+  body[data-links="sans"] .navlinks a, body[data-links="sans"] .foot-inner {
+    font-family: "IBM Plex Sans", sans-serif; font-weight: 500;
+    font-size: 12.5px; letter-spacing: 0.015em; text-transform: none;
+  }
+  body[data-links="serif"] .navlinks a, body[data-links="serif"] .foot-inner {
+    font-family: Spectral, Georgia, serif; font-weight: 500;
+    font-size: 13.5px; letter-spacing: 0.02em; text-transform: none;
+  }
+  body[data-links="lower"] .navlinks a, body[data-links="lower"] .foot-inner {
+    font-size: 12px; letter-spacing: 0.05em; text-transform: lowercase;
+  }
+  body[data-links="inter"] .navlinks a, body[data-links="inter"] .foot-inner {
+    font-family: Inter, sans-serif; font-weight: 500;
+    font-size: 12.5px; letter-spacing: 0.01em; text-transform: none;
+  }
+  body[data-links="news"] .navlinks a, body[data-links="news"] .foot-inner {
+    font-family: Newsreader, Georgia, serif; font-weight: 500;
+    font-size: 14px; letter-spacing: 0.01em; text-transform: none;
+  }
+  body[data-links="marcellus"] .navlinks a, body[data-links="marcellus"] .foot-inner {
+    font-family: Marcellus, serif; font-weight: 400;
+    font-size: 13.5px; letter-spacing: 0.04em; text-transform: none;
   }
 
-  .team-content a.email:hover {
-    border-bottom-color: var(--accent);
+  /* ---------- HERO — HOUR-LINE GRID ---------- */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
   }
-
-  .team-close {
+  .hero svg.rays {
     position: absolute;
-    top: 2rem;
-    right: 2.5rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    font-weight: 200;
-    letter-spacing: 0.08em;
-    color: var(--text-dim);
-    background: none;
-    border: none;
-    cursor: pointer;
-    transition: color 0.3s ease;
+    inset: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+  }
+  .r-ray    { stroke: var(--hair);  stroke-width: 1; }
+  .r-hour   { stroke: var(--wash);  stroke-width: 1; opacity: .8; }
+  .r-dot    { fill: var(--wash); opacity: .55; }
+  .r-origin { fill: var(--ember); }
+  .r-arc    { stroke: var(--hair-soft); fill: none; stroke-width: 1; }
+
+  .hero .column {
+    position: absolute;
+    z-index: 3;
+    left: 47%;
+    top: 30%;
+    width: min(46vw, 620px);
+  }
+  h1, .sec-title, .q h3 {
+    font-family: var(--title-font);
+    font-weight: var(--title-weight);
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  /* TITLES picker — section titles only (via --title-font); the hero h1 is
+     pinned to Marcellus below, which reads well at its size. COPY picker —
+     the small body text everywhere; mono micro-labels never change. */
+  body { --title-font: Marcellus, serif; --title-weight: 400; --title-stroke: 0px; }
+  body[data-title="newsreader"] { --title-font: Newsreader, serif; --title-weight: 500; }
+  body[data-title="spectral"] { --title-font: Spectral, serif; --title-weight: 500; }
+  /* Marcellus ships a single weight — the M+ variants add weight with a
+     hairline stroke (section titles and instrument titles only, not the h1) */
+  body[data-title="m1"] { --title-stroke: 0.3px; }
+  body[data-title="m2"] { --title-stroke: 0.6px; }
+  .sec-title, .q h3, .inst-num { -webkit-text-stroke: var(--title-stroke) currentColor; }
+  body[data-copy="sans"] :is(.sub, .lab-body, .q p, .inst-copy p:not(.mono-label), .join-copy p) { font-family: "IBM Plex Sans", sans-serif; }
+  body[data-copy="inter"] :is(.sub, .lab-body, .q p, .inst-copy p:not(.mono-label), .join-copy p) { font-family: Inter, sans-serif; }
+  body[data-copy="grotesk"] :is(.sub, .lab-body, .q p, .inst-copy p:not(.mono-label), .join-copy p) { font-family: "Space Grotesk", sans-serif; }
+  body[data-copy="instrument"] :is(.sub, .lab-body, .q p, .inst-copy p:not(.mono-label), .join-copy p) { font-family: "Instrument Sans", sans-serif; }
+  body[data-copy="atkinson"] :is(.sub, .lab-body, .q p, .inst-copy p:not(.mono-label), .join-copy p) { font-family: "Atkinson Hyperlegible", sans-serif; }
+  .hero h1 {
+    font-family: Marcellus, serif;
+    font-weight: 400;
+    font-size: clamp(32px, 3.9vw, 56px);
+    line-height: 1.16;
+    letter-spacing: 0.008em;
+    margin-bottom: 28px;
+  }
+  .hero .sub {
+    color: var(--body-text);
+    font-size: 13.5px;
+    line-height: 1.85;
+    max-width: 34em;
   }
 
-  .team-close:hover {
-    color: var(--text-bright);
+  @keyframes trace-stroke { to { stroke-dashoffset: 0; } }
+  @keyframes fadein { from { opacity: 0; } }
+  .traced { animation: trace-stroke 1.1s cubic-bezier(.3,.6,.3,1) forwards; }
+  .fading { opacity: 1; animation: fadein .9s ease backwards; }
+
+  /* ---------- SHARED SECTION SCAFFOLD ---------- */
+  section, main { position: relative; }
+  .frame {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--hair-soft);
+  }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 52px;
+    padding-top: 26px;
+  }
+  .sec-title {
+    font-size: clamp(25px, 2.6vw, 34px);
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+  }
+  /* section top rules draw in on scroll */
+  html.armed .rule { transform: scaleX(0); transform-origin: left; }
+  html.armed .rule.play { animation: draw-rule 1.1s cubic-bezier(0.4, 0.2, 0.3, 1) forwards; }
+  @keyframes draw-rule { to { transform: scaleX(1); } }
+
+  /* ---------- THE LAB (centered statement + ray ornament) ---------- */
+  .lab { padding: 128px 0 138px; }
+  .lab-orn { display: block; margin: 76px auto 46px; }
+  .lab-orn path { fill: none; stroke: var(--wash); stroke-width: 1; opacity: 0.55; }
+  .lab-orn circle { fill: var(--ember); }
+  html.armed .lab-orn path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+  .lab-orn.play path { stroke-dasharray: 1; animation: trace-orn 1.8s cubic-bezier(0.4, 0.2, 0.3, 1) both; animation-delay: var(--d, 0s); }
+  @keyframes trace-orn {
+    from { stroke-dashoffset: 1; opacity: 0.6; }
+    85%  { stroke-dashoffset: 0; opacity: 0.6; }
+    to   { stroke-dashoffset: 0; opacity: 0.55; }
+  }
+  .lab-body {
+    max-width: 47ch;
+    margin: 0 auto;
+    text-align: center;
+    font-size: 16px;
+    line-height: 2.05;
+    color: var(--body-text);
   }
 
-  @media (max-width: 600px) {
-    .links {
-      flex-direction: column;
-      gap: 1.2rem;
+  /* ---------- WHAT WE STUDY (diagonal cascade — the ray fan, read downward) ---------- */
+  .study { padding: 0 0 130px; }
+  .q-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-top: 70px;
+  }
+  .q {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--hair-soft);
+    padding: 34px 36px 40px;
+  }
+  /* the hero's grammar carried into each frame: two concentric quarter arcs
+     turning through the top-right corner */
+  .q::before, .q::after {
+    content: "";
+    position: absolute;
+    border: 1px solid var(--hair-soft);
+    border-radius: 50%;
+  }
+  .q::after { top: -34px; right: -34px; width: 68px; height: 68px; }
+  .q::before { top: -21px; right: -21px; width: 42px; height: 42px; }
+  .q-num {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--wash);
+    margin-bottom: 18px;
+  }
+  .q h3 {
+    font-size: clamp(21px, 2.1vw, 26px);
+    letter-spacing: 0.025em;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+  .q p {
+    max-width: 52ch;
+    font-size: 13.5px;
+    line-height: 1.9;
+    color: var(--body-text);
+  }
+
+  /* ---------- INSTRUMENTS (the single raster moment) ---------- */
+  .instrument { padding: 0 0 150px; }
+  .inst-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 70px;
+    align-items: center;
+    margin-top: 78px;
+  }
+  .plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+    outline: 1px solid var(--hair);
+    outline-offset: 9px;
+  }
+  .inst-copy .inst-num {
+    margin-bottom: 12px;
+    font-family: var(--title-font);
+    font-weight: var(--title-weight);
+    font-size: 20px;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--ink);
+  }
+  .inst-sep { margin: 42px 0 38px; max-width: 130px; }
+  .inst-copy p {
+    max-width: 44ch;
+    font-size: 13.5px;
+    line-height: 1.9;
+    color: var(--body-text);
+  }
+  .cta {
+    display: inline-block;
+    margin-top: 40px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--ink);
+    transition: letter-spacing 0.3s;
+  }
+  .cta:hover { letter-spacing: 0.3em; }
+
+
+  /* ---------- WORK (one list, newest first; a row per piece of work) ---------- */
+  .work { padding: 0; }
+  .work-label { padding: 26px 0 24px; }
+  .work-rows { list-style: none; border-bottom: 1px solid var(--hair-soft); }
+  .work-row {
+    display: grid;
+    grid-template-columns: 172px minmax(0, 1fr) auto;
+    column-gap: 44px;
+    align-items: baseline;
+    padding: 40px 0 44px;
+    border-top: 1px solid var(--hair-soft);
+  }
+  .work-meta { font-size: 12px; letter-spacing: 0.1em; color: var(--wash); white-space: nowrap; }
+  .work-meta .kind {
+    display: block;
+    margin-top: 9px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .work-row h2 {
+    font-family: var(--title-font);
+    font-weight: var(--title-weight);
+    -webkit-text-stroke: var(--title-stroke) currentColor;
+    font-size: 24px;
+    letter-spacing: 0.025em;
+    line-height: 1.32;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .work-desc {
+    margin-top: 11px;
+    max-width: 76ch;
+    font-size: 13.5px;
+    line-height: 1.85;
+    color: var(--body-text);
+    text-wrap: pretty;
+  }
+  .work-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .work-links a, .hiring a {
+    color: var(--wash);
+    text-decoration: none;
+    border-bottom: 1px solid var(--hair);
+    transition: color .25s, border-color .25s;
+  }
+  .work-links a:hover, .hiring a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+  .hiring { padding: 46px 0 110px; font-size: 13px; line-height: 1.9; color: var(--wash); }
+  .hiring a { color: var(--ink); margin-left: 0.6em; white-space: nowrap; }
+
+  /* ---------- FOOTER ---------- */
+  footer { border-top: 1px solid var(--hair-soft); }
+  .foot-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 30px 48px 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--wash);
+  }
+  .foot-inner a { text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .traced, .fading { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
+    html.armed .rule { transform: none; }
+    html.armed .lab-orn path, html.armed .analemma path {
+      stroke-dasharray: none; stroke-dashoffset: 0; opacity: 0.55; animation: none !important;
     }
-    .dot { display: none; }
+    html.armed .analemma path { opacity: 0.35; }
+  }
+
+  /* ---------- MOBILE ---------- */
+  @media (max-width: 900px) {
+    nav { padding: 20px 20px 16px; }
+    .navlinks { gap: 18px; }
+    .navlinks a { font-size: 12px; letter-spacing: 0.03em; }
+    .wordmark { font-size: 15px; letter-spacing: 0.26em; }
+
+    .hero .column {
+      left: 50%;
+      transform: translateX(-50%);
+      top: max(16%, 84px);
+      width: min(86vw, 560px);
+    }
+    .frame { padding: 0 22px; }
+    .lab { padding: 92px 0 100px; }
+    .lab-orn { margin: 0 auto 40px; }
+    .study, .instrument { padding-bottom: 100px; }
+    .work-label { padding: 22px 0 20px; }
+    .work-row { grid-template-columns: 1fr; row-gap: 12px; padding: 30px 0 34px; }
+    .work-meta .kind { display: inline; margin: 0 0 0 16px; }
+    .work-row h2 { font-size: 22px; }
+    .work-desc { margin-top: 9px; }
+    .work-links { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-top: 4px; }
+    .hiring { padding: 36px 0 84px; }
+    .hiring a { display: inline-block; margin-left: 0; }
+    .sec-head { flex-direction: column; gap: 14px; }
+    .q-list { grid-template-columns: 1fr; margin-top: 52px; }
+    .q { padding: 28px 24px 32px; }
+    .inst-grid { grid-template-columns: 1fr; gap: 44px; margin-top: 56px; }
+    .foot-inner { padding: 26px 22px 30px; flex-direction: column; gap: 8px; }
+  }
+
+  /* the lab's name is three words: on narrow screens it steps down to stay on one line */
+  @media (max-width: 900px) {
+    nav .wordmark, body[data-mark] nav .wordmark { font-size: 14.5px; letter-spacing: 0.24em; white-space: nowrap; }
   }
 </style>
 </head>
-<body>
+<body data-title="m1" data-copy="mono" data-mark="m2" data-links="marcellus">
 
-<div class="grain"></div>
+<!-- HERO — HOUR-LINE GRID -->
+<header class="hero" id="top">
+  <nav>
+    <a class="wordmark" href="#top">Long Horizon Research</a>
+  </nav>
 
-<!-- Team overlay -->
-<div class="team-overlay" id="team-overlay">
-  <button class="team-close" id="team-close">Close</button>
-  <div class="team-content">
-    <h2>Team</h2>
-    <p>A small team in San Francisco, building infrastructure for the next era of human-agent collaboration.</p>
-    <a href="mailto:team@longhorizonresearch.com" class="email">team@longhorizonresearch.com</a>
+  <svg class="rays" id="rays" aria-hidden="true"></svg>
+
+  <div class="column" id="grid-column">
+    <h1>Researching how people and AI agents do science together.</h1>
   </div>
-</div>
+</header>
 
-<div class="page">
-  <canvas id="terrain"></canvas>
-
-  <div class="content">
-    <h1 class="title">Long Horizon Research</h1>
-    <p class="subtitle">Infrastructure for meaningful work between humans and machines.</p>
-    <div class="links">
-      <a href="https://sundialhub.com" target="_blank">Sundial</a>
-      <span class="dot"></span>
-      <a href="https://belindamo.com/b/infrastructure+for+meaningful+work" target="_blank">Manifesto</a>
-      <span class="dot"></span>
-      <a href="#team" id="team-link">Team</a>
-    </div>
+<!-- WORK: one row per piece of work, newest first. Each line is cut down from the first sentence of the existing blog-index or releases text. -->
+<main class="work" id="work">
+  <div class="frame">
+    <ol class="work-rows" role="list">
+      <li class="work-row">
+        <p class="work-meta">2026 · 12 · 08 <span class="kind">Tool</span></p>
+        <div>
+          <h2>sun</h2>
+          <p class="work-desc">Git-based version history and review for collaborative work.</p>
+        </div>
+        <p class="work-links"><a href="https://www.sundial.md/blog/sun">Post</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/sundial-org/sun">Code</a></p>
+      </li>
+      <li class="work-row">
+        <p class="work-meta">2026 · 09 · 16 <span class="kind">Model</span></p>
+        <div>
+          <h2>Textinguisher</h2>
+          <p class="work-desc">Fixes LaTeX compile errors in under a second.</p>
+        </div>
+        <p class="work-links"><a href="https://www.sundial.md/blog/textinguisher">Post</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/sundial-org/textinguisher">Code</a></p>
+      </li>
+      <li class="work-row">
+        <p class="work-meta">2026 · 09 · 09 <span class="kind">Harness</span></p>
+        <div>
+          <h2>Math auto-formalization in LaTeX</h2>
+          <p class="work-desc">Formalize mathematics in Lean as you write.</p>
+        </div>
+        <p class="work-links"><a href="https://www.sundial.md/blog/autoformalization">Post</a></p>
+      </li>
+      <li class="work-row">
+        <p class="work-meta">2026 · 06 · 19 <span class="kind">Product</span></p>
+        <div>
+          <h2>Sundial</h2>
+          <p class="work-desc">People and agents edit the same files, live.</p>
+        </div>
+        <p class="work-links"><a href="https://www.sundial.md/">Site</a><a target="_blank" rel="noopener noreferrer" href="https://www.sundial.md/api/desktop/download?platform=darwin-aarch64">Mac download</a><a href="https://www.sundial.md/blog/announcing-sundial">Post</a></p>
+      </li>
+      <li class="work-row">
+        <p class="work-meta">2026 · 06 · 14 <span class="kind">Paper</span></p>
+        <div>
+          <h2>The Age of AI Agents Demands a New Scientific Paradigm to Sustain Trustworthy Science</h2>
+          <p class="work-desc">Research is outrunning our ability to check it.</p>
+        </div>
+        <p class="work-links"><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2607.26064">arXiv</a><a href="https://www.sundial.md/blog/icml-2026">Post</a></p>
+      </li>
+      <li class="work-row">
+        <p class="work-meta">2026 · 02 · 13 <span class="kind">Tool</span></p>
+        <div>
+          <h2>The skills collection</h2>
+          <p class="work-desc">Agent skills, from AlphaFold to meeting notes.</p>
+        </div>
+        <p class="work-links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/sundial-org/skills">Code</a></p>
+      </li>
+      <li class="work-row">
+        <p class="work-meta">2026 · 01 · 12 <span class="kind">Tool</span></p>
+        <div>
+          <h2>Tinker skill</h2>
+          <p class="work-desc">Fine-tune a language model in one conversation.</p>
+        </div>
+        <p class="work-links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/sundial-org/skills/blob/main/skills/tinker/SKILL.md">Skill</a></p>
+      </li>
+      <li class="work-row">
+        <p class="work-meta">2026 · 01 <span class="kind">Product</span></p>
+        <div>
+          <h2>Sundial Scientific</h2>
+          <p class="work-desc">Our first workspace for researchers.</p>
+        </div>
+        <p class="work-links"><a target="_blank" rel="noopener noreferrer" href="https://sundialscientific.com">Site</a></p>
+      </li>
+      <li class="work-row">
+        <p class="work-meta">2025 · 12 · 08 <span class="kind">Interface</span></p>
+        <div>
+          <h2>AI Scientist interface</h2>
+          <p class="work-desc">Every hypothesis, experiment, and failure, in one interface.</p>
+        </div>
+        <p class="work-links"><a target="_blank" rel="noopener noreferrer" href="https://x.com/belindmo/status/1998122813799190992">Thread</a></p>
+      </li>
+    </ol>
+    <p class="hiring">Hiring researchers and engineers: <a href="mailto:team@longhorizonresearch.com">team@longhorizonresearch.com</a></p>
   </div>
+</main>
 
+<footer>
+  <div class="foot-inner">
+    <p>San Francisco</p>
+  </div>
+</footer>
 
-</div>
 
 <script>
-// Generative wireframe terrain — like land forming from nothing
-// Inspired by Way of Code's mesh aesthetic
-const canvas = document.getElementById('terrain');
-const ctx = canvas.getContext('2d');
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let width, height;
-let time = 0;
-
-function resize() {
-  const dpr = window.devicePixelRatio || 1;
-  width = window.innerWidth;
-  height = window.innerHeight;
-  canvas.width = width * dpr;
-  canvas.height = height * dpr;
-  canvas.style.width = width + 'px';
-  canvas.style.height = height + 'px';
-  ctx.scale(dpr, dpr);
-}
-
-resize();
-window.addEventListener('resize', resize);
-
-// Terrain parameters
-const GRID_X = 60;
-const GRID_Y = 35;
-const SCALE_X = 1.4;
-const SCALE_Y = 0.65;
-
-function noise(x, y, t) {
-  // Layered sine waves to approximate organic terrain
-  return (
-    Math.sin(x * 0.3 + t * 0.15) * Math.cos(y * 0.4 + t * 0.1) * 1.2 +
-    Math.sin(x * 0.7 - t * 0.08) * Math.sin(y * 0.6 + t * 0.12) * 0.6 +
-    Math.cos(x * 0.15 + y * 0.2 + t * 0.05) * 1.5 +
-    Math.sin((x + y) * 0.25 + t * 0.07) * 0.8
-  );
-}
-
-function project(x, y, z) {
-  // Map grid directly to full screen width, centered vertical band
-  const screenX = (x / (GRID_X - 1)) * width;
-  const cy = height / 2;
-  const bandHeight = height * 0.45;
-  const screenY = cy + ((y / (GRID_Y - 1)) - 0.5) * bandHeight - z * 18;
-
-  return { x: screenX, y: screenY };
-}
-
-function draw() {
-  ctx.clearRect(0, 0, width, height);
-  
-  const points = [];
-  
-  for (let y = 0; y < GRID_Y; y++) {
-    points[y] = [];
-    for (let x = 0; x < GRID_X; x++) {
-      const z = noise(x, y, time);
-      const p = project(x, y, z);
-      
-      // Fade only at top/bottom edges, full opacity across width
-      const dy = Math.abs((y / (GRID_Y - 1)) - 0.5) * 2;
-      const fade = Math.max(0.05, 1 - dy * dy);
-      
-      points[y][x] = { ...p, z, fade };
-    }
+  function el(name, attrs, parent) {
+    var n = document.createElementNS(NS, name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
   }
-  
-  // Draw horizontal lines
-  for (let y = 0; y < GRID_Y; y++) {
-    ctx.beginPath();
-    for (let x = 0; x < GRID_X; x++) {
-      const p = points[y][x];
-      if (x === 0) {
-        ctx.moveTo(p.x, p.y);
-      } else {
-        ctx.lineTo(p.x, p.y);
+
+  /* ============================================================
+     HERO — HOUR-LINE GRID
+     Thin hour lines radiate from the bottom-left origin and are
+     cut where they meet the reading column — the column casts a
+     shadow through the field, and the text sits in still air.
+     ============================================================ */
+  var rays = document.getElementById("rays");
+  var hero = document.querySelector(".hero");
+  var column = document.getElementById("grid-column");
+  var GAP = 30;           // clearance around the column
+  var STEP = 1.25;        // degrees between hour lines
+  // builds in the first moments of page life trace in (initial + font-ready
+  // rebuilds); later rebuilds (resize, picker toggles) are instant
+  var traceUntil = performance.now() + 2500;
+
+  // first t at which ray (o + t*d) enters rect, or null; also exit t of a box
+  function slab(ox, oy, dx, dy, x1, y1, x2, y2) {
+    var tmin = -Infinity, tmax = Infinity, t1, t2;
+    if (Math.abs(dx) < 1e-9) { if (ox < x1 || ox > x2) return null; }
+    else { t1 = (x1 - ox) / dx; t2 = (x2 - ox) / dx;
+           tmin = Math.max(tmin, Math.min(t1, t2)); tmax = Math.min(tmax, Math.max(t1, t2)); }
+    if (Math.abs(dy) < 1e-9) { if (oy < y1 || oy > y2) return null; }
+    else { t1 = (y1 - oy) / dy; t2 = (y2 - oy) / dy;
+           tmin = Math.max(tmin, Math.min(t1, t2)); tmax = Math.min(tmax, Math.max(t1, t2)); }
+    if (tmax <= Math.max(tmin, 0)) return null;
+    return { enter: tmin, exit: tmax };
+  }
+
+  function buildRays() {
+    rays.textContent = "";
+    var W = hero.clientWidth, H = hero.clientHeight;
+    rays.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+    var cr = column.getBoundingClientRect();
+    var sr = hero.getBoundingClientRect();
+    var rx1 = cr.left - sr.left - GAP, ry1 = cr.top - sr.top - GAP;
+    var rx2 = cr.right - sr.left + GAP, ry2 = cr.bottom - sr.top + GAP;
+
+    var ox = 0, oy = H; // origin: exact bottom-left corner
+
+    var idx = 0;
+    for (var a = STEP; a < 90; a += STEP) {
+      var rad = a * Math.PI / 180;
+      var dx = Math.cos(rad), dy = -Math.sin(rad);
+      var view = slab(ox, oy, dx, dy, 0, 0, W, H);
+      var tEnd = view ? view.exit : 0;
+      var hit = slab(ox, oy, dx, dy, rx1, ry1, rx2, ry2);
+      var cut = hit && hit.enter > 0 && hit.enter < tEnd;
+      if (cut) tEnd = hit.enter;
+      if (tEnd < 40) continue;
+
+      var isHour = Math.round(a) % 15 === 0 && Math.abs(a - Math.round(a)) < 1e-6;
+      var ln = el("line", {
+        x1: ox, y1: oy, x2: ox + dx * tEnd, y2: oy + dy * tEnd,
+        "class": isHour ? "r-hour" : "r-ray"
+      }, rays);
+
+      if (cut) el("circle", { cx: ox + dx * tEnd, cy: oy + dy * tEnd, r: 1.6, "class": "r-dot" }, rays);
+
+      if (!reduced && performance.now() < traceUntil) {
+        var L = Math.hypot(dx * tEnd, dy * tEnd);
+        ln.style.strokeDasharray = L;
+        ln.style.strokeDashoffset = L;
+        ln.classList.add("traced");
+        ln.style.animationDelay = (idx * 0.014) + "s";
       }
+      idx++;
     }
-    const rowFade = points[y][Math.floor(GRID_X / 2)].fade;
-    ctx.strokeStyle = `rgba(180, 170, 148, ${rowFade * 0.18})`;
-    ctx.lineWidth = 0.5;
-    ctx.stroke();
-  }
-  
-  // Draw vertical lines (sparser)
-  for (let x = 0; x < GRID_X; x += 2) {
-    ctx.beginPath();
-    for (let y = 0; y < GRID_Y; y++) {
-      const p = points[y][x];
-      if (y === 0) {
-        ctx.moveTo(p.x, p.y);
-      } else {
-        ctx.lineTo(p.x, p.y);
-      }
-    }
-    const colFade = points[Math.floor(GRID_Y / 2)][x].fade;
-    ctx.strokeStyle = `rgba(180, 170, 148, ${colFade * 0.10})`;
-    ctx.lineWidth = 0.4;
-    ctx.stroke();
+
+    // a faint quadrant arc + the origin point
+    var arcR = Math.min(W, H) * 0.34;
+    el("path", { d: "M " + arcR + " " + H + " A " + arcR + " " + arcR + " 0 0 0 0 " + (H - arcR), "class": "r-arc" }, rays);
+    el("circle", { cx: 0, cy: H, r: 5, "class": "r-origin" }, rays);
   }
 
-  // Sparse highlight dots on peaks
-  for (let y = 2; y < GRID_Y - 2; y += 3) {
-    for (let x = 2; x < GRID_X - 2; x += 4) {
-      const p = points[y][x];
-      if (p.z > 1.8 && p.fade > 0.3) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 1, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(201, 168, 76, ${p.fade * 0.25})`;
-        ctx.fill();
-      }
-    }
+  var resizeT;
+  function rebuild() { clearTimeout(resizeT); resizeT = setTimeout(buildRays, 120); }
+  window.addEventListener("resize", rebuild);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(buildRays);
+    // build once immediately too, so nothing is blank pre-font
+    buildRays();
+  } else {
+    buildRays();
   }
 
-  time += 0.008;
-  requestAnimationFrame(draw);
-}
-
-draw();
-
-// Team overlay
-const teamLink = document.getElementById('team-link');
-const teamOverlay = document.getElementById('team-overlay');
-const teamClose = document.getElementById('team-close');
-
-teamLink.addEventListener('click', (e) => {
-  e.preventDefault();
-  teamOverlay.classList.add('visible');
-});
-
-teamClose.addEventListener('click', () => {
-  teamOverlay.classList.remove('visible');
-});
-
-teamOverlay.addEventListener('click', (e) => {
-  if (e.target === teamOverlay) {
-    teamOverlay.classList.remove('visible');
+  /* ============================================================
+     Trace-in on scroll: the lab ornament, the analemma, and the
+     section rules. Respects prefers-reduced-motion.
+     ============================================================ */
+  if (!reduced) {
+    document.documentElement.classList.add("armed");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("play"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.35 });
+    document.querySelectorAll("[data-trace]").forEach(function (n) { io.observe(n); });
+    var ioRule = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("play"); ioRule.unobserve(e.target); }
+      });
+    }, { threshold: 0 });
+    document.querySelectorAll("[data-rule]").forEach(function (n) { ioRule.observe(n); });
   }
-});
+})();
 </script>
-
 </body>
 </html>
